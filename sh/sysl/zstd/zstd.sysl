@@ -335,7 +335,8 @@ struct Encoder
 end Encoder
 
 impl Drop for Encoder
-    drop(self) = c.free_cctx(self.cx)
+    drop(self)
+        c.free_cctx(self.cx)
 
 // A new encoder.
 //
@@ -522,7 +523,8 @@ struct Decoder
 end Decoder
 
 impl Drop for Decoder
-    drop(self) = c.free_dctx(self.dx)
+    drop(self)
+        c.free_dctx(self.dx)
 
 // A new decoder.
 //
@@ -667,7 +669,8 @@ struct CDict
 end CDict
 
 impl Drop for CDict
-    drop(self) = c.free_cdict(self.cd)
+    drop(self)
+        c.free_cdict(self.cd)
 
 // Digest `dict` for compressing at `level`.
 cdict(dict: []const u8, level: int = default_level()) -> Result[&CDict, Error]
@@ -696,7 +699,8 @@ struct DDict
 end DDict
 
 impl Drop for DDict
-    drop(self) = c.free_ddict(self.dd)
+    drop(self)
+        c.free_ddict(self.dd)
 
 // Digest `dict` for decompressing.
 ddict(dict: []const u8) -> Result[&DDict, Error]
