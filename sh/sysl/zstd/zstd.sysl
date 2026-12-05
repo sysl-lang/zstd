@@ -103,7 +103,6 @@ impl Display for Error
             OutOfRange(what, low, high) -> f"$what is outside $low%d..$high%d on this build of zstd"
 
         display_str(s, out, fmt)
-end Error
 
 // What a frame header says about the size of its content.
 //
@@ -138,7 +137,6 @@ impl Eq for FrameSize
         NotAFrame -> other match
             NotAFrame -> true
             _ -> false
-end FrameSize
 
 impl Display for FrameSize
     display(self, out: *Writer, fmt: FormatSpec)
@@ -148,7 +146,6 @@ impl Display for FrameSize
             NotAFrame -> "not a frame"
 
         display_str(s, out, fmt)
-end FrameSize
 
 // What a step of a compression is being asked to do.
 enum End
