@@ -41,7 +41,7 @@ opaque struct DDict
 // `pos` is what the library writes back: it is where reading or writing stopped, always between
 // zero and `size`.
 struct InBuffer
-    src: *u8
+    src: *const u8
     size: usize
     pos: usize
 
@@ -90,11 +90,11 @@ extern "ZSTD_compressBound" compress_bound(src_size: usize) -> usize
 
 // What the frame header says the decompressed content is, or one of the two sentinels below. Reads
 // only the header, so a few bytes of a frame are enough.
-extern "ZSTD_getFrameContentSize" frame_content_size(src: *u8, src_size: usize) -> u64
+extern "ZSTD_getFrameContentSize" frame_content_size(src: *const u8, src_size: usize) -> u64
 
 // How long the first frame in `src` is, which is what a reader of a concatenation needs. An error
 // where `src` does not hold a whole frame.
-extern "ZSTD_findFrameCompressedSize" frame_compressed_size(src: *u8, src_size: usize) -> usize
+extern "ZSTD_findFrameCompressedSize" frame_compressed_size(src: *const u8, src_size: usize) -> usize
 
 // The buffer sizes zstd would rather be given. They are recommendations and not requirements — any
 // size works — and the output one is guaranteed large enough to flush one complete block.
@@ -114,7 +114,7 @@ extern "ZSTD_freeCCtx" free_cctx(cctx: *CCtx) -> usize
 // One frame, with whatever parameters have been pushed into the context. Always blocking, and always
 // starts a new frame.
 extern "ZSTD_compress2" compress2(cctx: *CCtx, dst: *u8, dst_capacity: usize,
-                                  src: *u8, src_size: usize) -> usize
+                                  src: *const u8, src_size: usize) -> usize
 
 extern "ZSTD_CCtx_setParameter" cctx_set_parameter(cctx: *CCtx, param: int, value: int) -> usize
 
@@ -140,7 +140,7 @@ extern "ZSTD_createDCtx" create_dctx() -> *DCtx
 extern "ZSTD_freeDCtx" free_dctx(dctx: *DCtx) -> usize
 
 extern "ZSTD_decompressDCtx" decompress_dctx(dctx: *DCtx, dst: *u8, dst_capacity: usize,
-                                             src: *u8, src_size: usize) -> usize
+                                             src: *const u8, src_size: usize) -> usize
 
 extern "ZSTD_DCtx_setParameter" dctx_set_parameter(dctx: *DCtx, param: int, value: int) -> usize
 
@@ -156,26 +156,26 @@ extern "ZSTD_dParam_getBounds" dparam_get_bounds(param: int) -> Bounds
 
 // ## Dictionaries
 extern "ZSTD_compress_usingDict" compress_using_dict(cctx: *CCtx, dst: *u8, dst_capacity: usize,
-                                                     src: *u8, src_size: usize,
-                                                     dict: *u8, dict_size: usize,
+                                                     src: *const u8, src_size: usize,
+                                                     dict: *const u8, dict_size: usize,
                                                      level: int) -> usize
 
 extern "ZSTD_decompress_usingDict" decompress_using_dict(dctx: *DCtx, dst: *u8, dst_capacity: usize,
-                                                         src: *u8, src_size: usize,
-                                                         dict: *u8, dict_size: usize) -> usize
+                                                         src: *const u8, src_size: usize,
+                                                         dict: *const u8, dict_size: usize) -> usize
 
 // The context copies the dictionary, so the caller's bytes need not outlive this call.
-extern "ZSTD_CCtx_loadDictionary" cctx_load_dictionary(cctx: *CCtx, dict: *u8,
+extern "ZSTD_CCtx_loadDictionary" cctx_load_dictionary(cctx: *CCtx, dict: *const u8,
                                                        dict_size: usize) -> usize
 
-extern "ZSTD_DCtx_loadDictionary" dctx_load_dictionary(dctx: *DCtx, dict: *u8,
+extern "ZSTD_DCtx_loadDictionary" dctx_load_dictionary(dctx: *DCtx, dict: *const u8,
                                                        dict_size: usize) -> usize
 
-extern "ZSTD_createCDict" create_cdict(dict: *u8, dict_size: usize, level: int) -> *CDict
+extern "ZSTD_createCDict" create_cdict(dict: *const u8, dict_size: usize, level: int) -> *CDict
 
 extern "ZSTD_freeCDict" free_cdict(cdict: *CDict) -> usize
 
-extern "ZSTD_createDDict" create_ddict(dict: *u8, dict_size: usize) -> *DDict
+extern "ZSTD_createDDict" create_ddict(dict: *const u8, dict_size: usize) -> *DDict
 
 extern "ZSTD_freeDDict" free_ddict(ddict: *DDict) -> usize
 
@@ -186,10 +186,10 @@ extern "ZSTD_CCtx_refCDict" cctx_ref_cdict(cctx: *CCtx, cdict: *CDict) -> usize
 extern "ZSTD_DCtx_refDDict" dctx_ref_ddict(dctx: *DCtx, ddict: *DDict) -> usize
 
 // Zero where the bytes are not a dictionary zstd recognises, or where the dictionary carries no ID.
-extern "ZSTD_getDictID_fromDict" dict_id_from_dict(dict: *u8, dict_size: usize) -> u32
+extern "ZSTD_getDictID_fromDict" dict_id_from_dict(dict: *const u8, dict_size: usize) -> u32
 
 // Zero where the frame was compressed without a dictionary, or without recording which.
-extern "ZSTD_getDictID_fromFrame" dict_id_from_frame(src: *u8, src_size: usize) -> u32
+extern "ZSTD_getDictID_fromFrame" dict_id_from_frame(src: *const u8, src_size: usize) -> u32
 
 // ## What a context costs
 //
