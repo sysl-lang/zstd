@@ -69,12 +69,12 @@ extern "ZSTD_isError" is_error(result: usize) -> u32
 extern "ZSTD_getErrorCode" error_code(result: usize) -> int
 
 // zstd's own sentence for a result, as a static C string the caller does not own.
-extern "ZSTD_getErrorName" error_name(result: usize) -> *u8
+extern "ZSTD_getErrorName" error_name(result: usize) -> *const u8
 
 // ## What the library is
 extern "ZSTD_versionNumber" version_number() -> u32
 
-extern "ZSTD_versionString" version_string() -> *u8
+extern "ZSTD_versionString" version_string() -> *const u8
 
 extern "ZSTD_minCLevel" min_clevel() -> int
 
